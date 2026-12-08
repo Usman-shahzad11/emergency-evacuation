@@ -12,9 +12,9 @@ finds the shortest safe route for each person to reach an exit.
 
 | Name | Registration No. | GitHub Username | Role |
 |------|------------------|-----------------|------|
+| Usman Shahzad                 | 09-131262-104 | [Usman-shahzad11] | 
 | Qazi Muhammad Fassih ur Rehman | 09-131262-113 | [fassih--1] |
 | Muhammad Jan                   | 09-131262-064 | [jan3023-skater] |
-| Usman Shahzad                 | 09-131262-104 | [Usman-shahzad11] | 
 
 ## Problem Statement
 
