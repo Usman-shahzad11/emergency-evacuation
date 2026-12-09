@@ -371,6 +371,7 @@ void placeFire(char grid[ROWS][COLS + 1], Person* people, int n, bool manual) {
 }
 
 // ---------- Simulation ----------
+
 int findExits(char grid[ROWS][COLS + 1], Exit exits[]) {
     int count = 0;
     for (int r = 0; r < ROWS; r++)
