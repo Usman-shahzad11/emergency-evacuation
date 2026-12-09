@@ -191,7 +191,6 @@ void printReport(ostream& out, bool colour, Person* people, int n, int turn) {
         out << "    " << col(colour, "\033[1;93m") << "RESULT: Partial evacuation." << col(colour, RESET) << "\n";
 }
 
-// Adds the report at the end of report.txt (older reports are kept)
 void saveReport(Person* people, int n, int turn) {
     ofstream file("report.txt", ios::app);
     if (!file) return;
@@ -216,7 +215,6 @@ void printLegend() {
         << "\033[1;97;41mX1\033[0m Trapped\033[K\n";
 }
 
-// Draws the map (each cell is 2 characters wide)
 void drawMap(char grid[ROWS][COLS + 1], Person* people, int n, int turn) {
     cout << "    ";
     for (int c = 0; c < COLS; c++) cout << setw(2) << c;
@@ -226,7 +224,7 @@ void drawMap(char grid[ROWS][COLS + 1], Person* people, int n, int turn) {
         cout << " " << r << "  ";
         for (int c = 0; c < COLS; c++) {
 
-            Person* who = NULL;                       // pointer loop
+            Person* who = NULL;                       
             for (Person* p = people; p < people + n; p++)
                 if (p->status != EVACUATED && p->row == r && p->col == c)
                     who = p;
@@ -250,7 +248,7 @@ void drawMap(char grid[ROWS][COLS + 1], Person* people, int n, int turn) {
     cout << "row\033[K\n";
 }
 
-// One animation frame (cursor returns to top-left, so the screen doesn't scroll)
+
 void drawFrame(char grid[ROWS][COLS + 1], Person* people, int n, int turn, const string& msg) {
     int saved = countStatus(people, n, EVACUATED);
     int trapped = countStatus(people, n, TRAPPED);
@@ -263,7 +261,6 @@ void drawFrame(char grid[ROWS][COLS + 1], Person* people, int n, int turn, const
     printLegend();
     cout << "\033[K\n";
 
-    // progress bar
     int filled = saved * 30 / n;
     cout << "  Evacuated: ";
     for (int i = 0; i < 30; i++)
@@ -278,14 +275,14 @@ void drawFrame(char grid[ROWS][COLS + 1], Person* people, int n, int turn, const
     cout << "  \033[1;96mStatus:\033[0m " << msg << "\033[K\n";
 }
 
-// ---------- Setup (placing people and fire) ----------
+
 bool isOccupied(Person* people, int count, int r, int c) {
     for (Person* p = people; p < people + count; p++)
         if (p->row == r && p->col == c) return true;
     return false;
 }
 
-// Setup screen: title + map + instructions
+
 void showSetup(char grid[ROWS][COLS + 1], Person* people, int placed,
     const string& title, const string& msg) {
     clearScreen();
@@ -296,8 +293,6 @@ void showSetup(char grid[ROWS][COLS + 1], Person* people, int placed,
     if (msg != "") cout << "  \033[1;93m" << msg << RESET << "\n";
     cout << "\n";
 }
-
-// Asks the user for a free floor cell (keeps asking until it is valid)
 void askFreeCell(char grid[ROWS][COLS + 1], Person* people, int placed,
     const string& title, const string& prompt,
     const string& takenMsg, int& r, int& c) {
@@ -316,15 +311,13 @@ void askFreeCell(char grid[ROWS][COLS + 1], Person* people, int placed,
     }
 }
 
-// Picks a random free floor cell
+
 void randomFreeCell(char grid[ROWS][COLS + 1], Person* people, int placed, int& r, int& c) {
     do {
         r = rand() % ROWS;
         c = rand() % COLS;
     } while (grid[r][c] != '.' || isOccupied(people, placed, r, c));
 }
-
-// Places n people, either chosen by the user (manual) or random
 void placePeople(char grid[ROWS][COLS + 1], Person* people, int n, bool manual) {
     for (int i = 0; i < n; i++) {
         int r, c;
@@ -343,8 +336,6 @@ void placePeople(char grid[ROWS][COLS + 1], Person* people, int n, bool manual) 
         people[i].status = MOVING;
     }
 }
-
-// Starts the fire, either where the user chooses (manual) or random
 void placeFire(char grid[ROWS][COLS + 1], Person* people, int n, bool manual) {
     int r, c;
     if (manual)
@@ -356,8 +347,6 @@ void placeFire(char grid[ROWS][COLS + 1], Person* people, int n, bool manual) {
         randomFreeCell(grid, people, n, r, c);
     grid[r][c] = 'F';
 }
-
-// ---------- Simulation ----------
 
 int findExits(char grid[ROWS][COLS + 1], Exit exits[]) {
     int count = 0;
@@ -371,18 +360,17 @@ int findExits(char grid[ROWS][COLS + 1], Exit exits[]) {
     return count;
 }
 
-// Breadth-first search from every exit: dist[r][c] = steps to the nearest
-// exit, walking around walls and fire. INF means "no safe route".
+
 void computeDistances(char grid[ROWS][COLS + 1], int dist[ROWS][COLS],
     Exit exits[], int numExits) {
-    int qr[ROWS * COLS], qc[ROWS * COLS];     // the queue
+    int qr[ROWS * COLS], qc[ROWS * COLS];     
     int head = 0, tail = 0;
 
     for (int r = 0; r < ROWS; r++)
         for (int c = 0; c < COLS; c++)
             dist[r][c] = INF;
 
-    for (int i = 0; i < numExits; i++) {      // start from the exits
+    for (int i = 0; i < numExits; i++) {      
         dist[exits[i].row][exits[i].col] = 0;
         qr[tail] = exits[i].row;
         qc[tail] = exits[i].col;
@@ -405,11 +393,10 @@ void computeDistances(char grid[ROWS][COLS + 1], int dist[ROWS][COLS],
     }
 }
 
-// Moves one person one step toward the nearest exit
 void movePerson(Person* p, char grid[ROWS][COLS + 1], int dist[ROWS][COLS]) {
     if (p->status != MOVING) return;
 
-    if (dist[p->row][p->col] >= INF) {        // no safe route left
+    if (dist[p->row][p->col] >= INF) {     
         p->status = TRAPPED;
         return;
     }
@@ -417,7 +404,7 @@ void movePerson(Person* p, char grid[ROWS][COLS + 1], int dist[ROWS][COLS]) {
     int bestR = p->row, bestC = p->col;
     int bestD = dist[p->row][p->col];
 
-    for (int d = 0; d < 4; d++) {             // pick the neighbour closest to an exit
+    for (int d = 0; d < 4; d++) {             
         int nr = p->row + DR[d], nc = p->col + DC[d];
         if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
         if (dist[nr][nc] < bestD) {
@@ -433,7 +420,7 @@ void movePerson(Person* p, char grid[ROWS][COLS + 1], int dist[ROWS][COLS]) {
         p->status = EVACUATED;
 }
 
-// Fire spreads to every neighbouring floor cell
+
 void spreadFire(char grid[ROWS][COLS + 1]) {
     char next[ROWS][COLS + 1];
     copyMap(next, grid);
@@ -450,14 +437,12 @@ void spreadFire(char grid[ROWS][COLS + 1]) {
     copyMap(grid, next);
 }
 
-// People standing in fire become trapped
+
 void checkTrapped(char grid[ROWS][COLS + 1], Person* people, int n) {
     for (Person* p = people; p < people + n; p++)
         if (p->status == MOVING && grid[p->row][p->col] == 'F')
             p->status = TRAPPED;
 }
-
-// Runs the animation, then prints and saves the final report
 void runSimulation(char grid[ROWS][COLS + 1], Person* people, int n) {
     Exit exits[MAX_EXITS];
     int dist[ROWS][COLS];
@@ -484,8 +469,6 @@ void runSimulation(char grid[ROWS][COLS + 1], Person* people, int n) {
             spread = true;
         }
         checkTrapped(grid, people, n);
-
-        // build a short status message about what just happened
         string events = "";
         for (int i = 0; i < n; i++) {
             if (before[i] == MOVING && people[i].status == EVACUATED)
@@ -503,8 +486,6 @@ void runSimulation(char grid[ROWS][COLS + 1], Person* people, int n) {
     printReport(cout, true, people, n, turn);
     saveReport(people, n, turn);
 }
-
-// ---------- Menu screens ----------
 void showHelp() {
     clearScreen();
     printTitle();
@@ -521,7 +502,6 @@ void showHelp() {
     waitForEnter();
 }
 
-// Builds a new simulation, either quick (random) or custom
 void startSimulation(bool custom) {
     char grid[ROWS][COLS + 1];
     loadMap(grid);
@@ -530,7 +510,7 @@ void startSimulation(bool custom) {
     int n;
 
     if (!custom) {
-        n = 4 + rand() % 3;                 // 4 to 6 people
+        n = 4 + rand() % 3;                 
         placePeople(grid, people, n, false);
         placeFire(grid, people, n, false);
     }
@@ -553,8 +533,6 @@ void startSimulation(bool custom) {
     runSimulation(grid, people, n);
     waitForEnter();
 }
-
-// ---------- Main ----------
 int main() {
     enableColors();
     srand((unsigned)time(NULL));
