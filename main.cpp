@@ -58,8 +58,8 @@ char DEFAULT_MAP[ROWS][COLS + 1] = {
     "####################"
 };
 
-// ---------- Small helpers ----------
-void enableColors() {                       // lets Windows show colours
+
+void enableColors() {                       
 #ifdef _WIN32
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD mode = 0;
@@ -82,7 +82,7 @@ void waitForEnter() {
     getline(cin, line);
 }
 
-// Reads a whole number between lo and hi (keeps asking until valid)
+
 int readInt(const string& prompt, int lo, int hi) {
     int v;
     while (true) {
@@ -97,7 +97,7 @@ int readInt(const string& prompt, int lo, int hi) {
     }
 }
 
-// Reads "row col" on one line. Returns false if the input is not valid.
+
 bool readPosition(const string& prompt, int& r, int& c) {
     cout << prompt << ": ";
     if (cin >> r >> c && r >= 0 && r < ROWS && c >= 0 && c < COLS) {
@@ -122,10 +122,9 @@ void copyMap(char to[ROWS][COLS + 1], char from[ROWS][COLS + 1]) {
             to[r][c] = from[r][c];
 }
 
-// ---------- File handling ----------
 
-// Loads the building from map.txt (7 lines of 20 characters: # . E).
-// If the file is missing or wrong, the default building is used instead.
+
+
 void loadMap(char grid[ROWS][COLS + 1]) {
     copyMap(grid, DEFAULT_MAP);
 
@@ -151,12 +150,12 @@ void loadMap(char grid[ROWS][COLS + 1]) {
             grid[r][c] = lines[r][c];
 }
 
-// Gives a colour code only when colours are wanted (screen yes, file no)
+
 string col(bool on, const string& code) {
     return on ? code : "";
 }
 
-// Prints the final report to the screen (colour = true) or a file (colour = false)
+
 void printReport(ostream& out, bool colour, Person* people, int n, int turn) {
     int saved = countStatus(people, n, EVACUATED);
     int trapped = countStatus(people, n, TRAPPED);
@@ -200,7 +199,7 @@ void saveReport(Person* people, int n, int turn) {
     cout << "\n    Report saved to report.txt\n";
 }
 
-// ---------- Drawing ----------
+
 void printTitle() {
     cout << "\033[1;97;44m                                                        \033[0m\n";
     cout << "\033[1;97;44m               FIRE EVACUATION SIMULATOR                \033[0m\n";
