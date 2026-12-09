@@ -26,7 +26,7 @@
 #endif
 using namespace std;
 
-// ---------- Constants ----------
+
 const int ROWS = 7;
 const int COLS = 20;
 const int MAX_PEOPLE = 9;
@@ -36,14 +36,14 @@ const int INF = 9999;
 const int FIRE_SPEED = 2;        // fire spreads every 2 turns
 const int FRAME_DELAY = 350;     // milliseconds between animation frames
 
-// Person status values
+
 const int MOVING = 0;
 const int EVACUATED = 1;
 const int TRAPPED = 2;
 
 const string RESET = "\033[0m";
 
-// The 4 directions: up, down, left, right
+
 const int DR[4] = { -1, 1, 0, 0 };
 const int DC[4] = { 0, 0, -1, 1 };
 
@@ -60,7 +60,7 @@ struct Exit {
     int col;
 };
 
-// Default building: '#' wall, '.' floor, 'E' exit
+
 char DEFAULT_MAP[ROWS][COLS + 1] = {
     "####################",
     "#.......#..........E",
@@ -71,7 +71,7 @@ char DEFAULT_MAP[ROWS][COLS + 1] = {
     "####################"
 };
 
-// ---------- Small helpers ----------
+
 void enableColors() {                       // lets Windows show colours
 #ifdef _WIN32
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -95,7 +95,7 @@ void waitForEnter() {
     getline(cin, line);
 }
 
-// Reads a whole number between lo and hi (keeps asking until valid)
+
 int readInt(const string& prompt, int lo, int hi) {
     int v;
     while (true) {
@@ -110,7 +110,7 @@ int readInt(const string& prompt, int lo, int hi) {
     }
 }
 
-// Reads "row col" on one line. Returns false if the input is not valid.
+
 bool readPosition(const string& prompt, int& r, int& c) {
     cout << prompt << ": ";
     if (cin >> r >> c && r >= 0 && r < ROWS && c >= 0 && c < COLS) {
@@ -135,10 +135,9 @@ void copyMap(char to[ROWS][COLS + 1], char from[ROWS][COLS + 1]) {
             to[r][c] = from[r][c];
 }
 
-// ---------- File handling ----------
 
-// Loads the building from map.txt (7 lines of 20 characters: # . E).
-// If the file is missing or wrong, the default building is used instead.
+
+
 void loadMap(char grid[ROWS][COLS + 1]) {
     copyMap(grid, DEFAULT_MAP);
 
@@ -164,12 +163,12 @@ void loadMap(char grid[ROWS][COLS + 1]) {
             grid[r][c] = lines[r][c];
 }
 
-// Gives a colour code only when colours are wanted (screen yes, file no)
+
 string col(bool on, const string& code) {
     return on ? code : "";
 }
 
-// Prints the final report to the screen (colour = true) or a file (colour = false)
+
 void printReport(ostream& out, bool colour, Person* people, int n, int turn) {
     int saved = countStatus(people, n, EVACUATED);
     int trapped = countStatus(people, n, TRAPPED);
@@ -204,7 +203,7 @@ void printReport(ostream& out, bool colour, Person* people, int n, int turn) {
         out << "    " << col(colour, "\033[1;93m") << "RESULT: Partial evacuation." << col(colour, RESET) << "\n";
 }
 
-// Adds the report at the end of report.txt (older reports are kept)
+
 void saveReport(Person* people, int n, int turn) {
     ofstream file("report.txt", ios::app);
     if (!file) return;
@@ -214,7 +213,7 @@ void saveReport(Person* people, int n, int turn) {
     cout << "\n    Report saved to report.txt\n";
 }
 
-// ---------- Drawing ----------
+
 void printTitle() {
     cout << "\033[1;97;44m                                                        \033[0m\n";
     cout << "\033[1;97;44m               FIRE EVACUATION SIMULATOR                \033[0m\n";
@@ -229,7 +228,7 @@ void printLegend() {
         << "\033[1;97;41mX1\033[0m Trapped\033[K\n";
 }
 
-// Draws the map (each cell is 2 characters wide)
+
 void drawMap(char grid[ROWS][COLS + 1], Person* people, int n, int turn) {
     cout << "    ";
     for (int c = 0; c < COLS; c++) cout << setw(2) << c;
@@ -263,7 +262,7 @@ void drawMap(char grid[ROWS][COLS + 1], Person* people, int n, int turn) {
     cout << "row\033[K\n";
 }
 
-// One animation frame (cursor returns to top-left, so the screen doesn't scroll)
+
 void drawFrame(char grid[ROWS][COLS + 1], Person* people, int n, int turn, const string& msg) {
     int saved = countStatus(people, n, EVACUATED);
     int trapped = countStatus(people, n, TRAPPED);
@@ -291,7 +290,7 @@ void drawFrame(char grid[ROWS][COLS + 1], Person* people, int n, int turn, const
     cout << "  \033[1;96mStatus:\033[0m " << msg << "\033[K\n";
 }
 
-// ---------- Setup (placing people and fire) ----------
+
 bool isOccupied(Person* people, int count, int r, int c) {
     for (Person* p = people; p < people + count; p++)
         if (p->row == r && p->col == c) return true;
